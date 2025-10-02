@@ -1,16 +1,25 @@
-# Ignore build outputs and logs
-/dist/
-/target/
-/logs/
-/*.war
-/WEB-INF/classes/
-/WEB-INF/lib/
+﻿# === Java/Maven ===
+target/
 *.class
-hs_err_pid*.log
-replay_pid*.log
-/.idea/
-/.vscode/
+*.log
+*.jar
+*.war
+*.ear
+
+# === IDE / Editor ===
+.vscode/
+.idea/
 *.iml
-\n# Keep source webapp files (do not ignore src/main/webapp)
-# (we will move JSPs into the maven webapp folder)
-archive_*/
+.project
+.classpath
+.settings/
+
+# === Hệ điều hành / tạm ===
+.DS_Store
+Thumbs.db
+
+# === Khác của repo bạn ===
+backup-java-src.zip
+build.log
+out/
+dist/
