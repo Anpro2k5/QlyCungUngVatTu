@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <html>
 <body>
@@ -8,7 +7,7 @@
         <li><a href="views/nhanvien/list.jsp">Nhân viên</a></li>
         <li><a href="views/phanxuong/list.jsp">Phân xưởng</a></li>
     </ul>
-=======
+
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
@@ -32,6 +31,6 @@
     <h2>Chào mừng đến hệ thống!</h2>
     <p>Chọn một module trong menu để bắt đầu.</p>
 </div>
->>>>>>> 4d6d0a85915b2cffa634f5c7294b27eb70ffad9f
+
 </body>
 </html>

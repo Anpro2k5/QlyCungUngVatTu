@@ -1,7 +1,7 @@
 package com.btljsp.dao;
 
 import com.btljsp.model.User;
-import com.btljsp.dao.DBConnection;
+import com.btljsp.utils.DBConnection;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -10,40 +10,43 @@ import java.sql.SQLException;
 
 public class UserDAO {
 
-    public User findByUsername(String username) throws SQLException {
-        String sql = "SELECT id, username, password_hash, fullname, email, active, created_at FROM users WHERE username = ?";
-        try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+    // Cho phép truyền sẵn Connection nếu cần (tuỳ chọn)
+    private Connection externalConn;
+
+    public UserDAO() {}
+    public UserDAO(Connection conn) { this.externalConn = conn; }
+
+    private Connection getConn() throws SQLException {
+        if (externalConn != null && !externalConn.isClosed()) return externalConn;
+        return DBConnection.getConnection();
+    }
+
+    /** Đăng nhập theo bảng users: user_id, username, password, role, nhanvien_id */
+    public User login(String username, String password) {
+        final String sql =
+            "SELECT user_id AS id, nhanvien_id, username, password, role " +
+            "FROM users WHERE username=? AND password=?";
+
+        try (Connection con = getConn();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
             ps.setString(1, username);
+            ps.setString(2, password);
+
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     User u = new User();
-                    u.setId(rs.getInt("id"));
+                    u.setId(rs.getInt("id"));                // alias từ user_id
+                    u.setNhanvienId(rs.getInt("nhanvien_id"));
                     u.setUsername(rs.getString("username"));
-                    u.setPasswordHash(rs.getString("password_hash"));
-                    u.setFullname(rs.getString("fullname"));
-                    u.setEmail(rs.getString("email"));
-                    u.setActive(rs.getBoolean("active"));
-                    u.setCreatedAt(rs.getTimestamp("created_at"));
+                    u.setPassword(rs.getString("password"));  // nếu model có
+                    u.setRole(rs.getString("role"));
                     return u;
                 }
             }
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi login", e);
         }
         return null;
-    }
-
-    public int insert(User u) throws SQLException {
-        String sql = "INSERT INTO users (username, password_hash, fullname, email, active) VALUES (?,?,?,?,?)";
-        try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, u.getUsername());
-            ps.setString(2, u.getPasswordHash());
-            ps.setString(3, u.getFullname());
-            ps.setString(4, u.getEmail());
-            ps.setBoolean(5, u.isActive());
-            ps.executeUpdate();
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (rs.next()) return rs.getInt(1);
-            }
-        }
-        return -1;
     }
 }
